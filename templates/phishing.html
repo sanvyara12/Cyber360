@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 style="margin-bottom:0.4rem;">05. Phishing URL & Local IOC Hash Detector</h1>
+<p style="color:var(--muted); margin-bottom:1.25rem;">Heuristic URL inspection (IP hosts, punycode, shorteners, keywords) plus local file SHA-256/MD5 IOC lookup.</p>
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-bottom:0.6rem;">URL Structure Inspector</h3>
+    <form method="POST">
+      <input type="hidden" name="mode" value="url" />
+      <label>Target URL</label>
+      <input type="text" name="url" placeholder="http://192.168.1.10/bank-login/verify-kyc" required />
+      <button class="btn" type="submit">Inspect URL</button>
+    </form>
+    {% if analysis %}
+      <hr style="border-color:var(--border); margin:1rem 0;" />
+      <p>Risk: <span class="badge sev-{{ analysis.risk_level }}">{{ analysis.risk_level }}</span> &nbsp; Score: <strong>{{ analysis.score }}/100</strong></p>
+      <ul style="margin-top:0.7rem; padding-left:1.2rem; line-height:1.6;">
+        {% for ind in analysis.indicators %}<li>{{ ind }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:0.6rem;">File Malware Hash (IOC) Lookup</h3>
+    <form method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="mode" value="ioc" />
+      <label>Upload Sample File to Hash</label>
+      <input type="file" name="ioc_file" required />
+      <button class="btn" type="submit">Compute & Check IOC</button>
+    </form>
+    {% if ioc_result %}
+      <hr style="border-color:var(--border); margin:1rem 0;" />
+      <p>Status: <span class="badge {% if ioc_result.malicious %}sev-High{% else %}sev-Low{% endif %}">{{ ioc_result.signature }}</span></p>
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:0.5rem;">SHA-256: <code>{{ ioc_result.sha256 }}</code></p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

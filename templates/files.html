@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 style="margin-bottom:0.4rem;">02. File Integrity Monitor (SHA-256 + Size)</h1>
+<p style="color:var(--muted); margin-bottom:1.25rem;">Monitored Directory: <code>{{ watch_dir }}</code></p>
+<div class="card">
+  <form method="POST">
+    <button class="btn" type="submit">Run SHA-256 Baseline & Integrity Scan</button>
+  </form>
+  {% if changes %}
+    <h3 style="margin:1.2rem 0 0.6rem;">Detected Integrity Events</h3>
+    <table>
+      <thead><tr><th>Severity</th><th>Finding</th><th>Details</th></tr></thead>
+      <tbody>
+        {% for c in changes %}
+        <tr>
+          <td><span class="badge sev-{{ c.severity }}">{{ c.severity }}</span></td>
+          <td>{{ c.title }}</td>
+          <td>{{ c.detail }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3 style="margin-bottom:0.8rem;">Tracked Baseline Digests</h3>
+  <table>
+    <thead><tr><th>File Path</th><th>Size</th><th>SHA-256 Digest</th><th>Last Verified</th></tr></thead>
+    <tbody>
+      {% for b in baselines %}
+      <tr><td><code>{{ b.file_path }}</code></td><td>{{ b.file_size }} B</td><td><code>{{ b.sha256_hash }}</code></td><td>{{ b.updated_at }}</td></tr>
+      {% else %}
+      <tr><td colspan="4" style="color:var(--muted);">Click "Run SHA-256 Baseline & Integrity Scan" to initialize baselines.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 style="margin-bottom:0.4rem;">03. Demo Login & Brute-Force Lockout Monitor</h1>
+<p style="color:var(--muted); margin-bottom:1.25rem;">Triggers High severity alert and 120s cooldown after 5 failed attempts. Demo: <code>analyst_demo</code> / <code>LabPass#2026</code></p>
+<div class="grid-2">
+  <div class="card">
+    <form method="POST">
+      <label>Demo Username</label>
+      <input type="text" name="username" value="analyst_demo" required />
+      <label>Demo Password</label>
+      <input type="password" name="password" placeholder="Enter wrong password 5x to trigger lockout" required />
+      <button class="btn" type="submit">Test Demo Sign-In</button>
+    </form>
+    {% if outcome %}
+      <div class="flash" style="margin-top:1rem;">
+        <strong>{{ outcome.message }}</strong><br/>
+        Recent failures in window: {{ outcome.recent_failures }}
+        {% if outcome.alert %}<br/><span style="color:var(--high);">ALERT LOGGED: {{ outcome.alert_detail }}</span>{% endif %}
+      </div>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:0.75rem;">Recent Authentication Telemetry</h3>
+    <table>
+      <thead><tr><th>Time</th><th>User</th><th>Source IP</th><th>Outcome</th></tr></thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td><code>{{ h.timestamp }}</code></td>
+          <td>{{ h.username }}</td>
+          <td>{{ h.source_ip }}</td>
+          <td>{% if h.success %}<span class="badge sev-Low">Success</span>{% else %}<span class="badge sev-High">Failed</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" style="color:var(--muted);">No login attempts recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

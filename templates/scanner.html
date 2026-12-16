@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 style="margin-bottom:0.4rem;">06. Authorized Lab Scanner & DNS Recon</h1>
+<p style="color:var(--muted); margin-bottom:1.25rem;">Port scanning is restricted by allowlist to <code>127.0.0.1</code> and <code>localhost</code>.</p>
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-bottom:0.6rem;">Nmap Lab Port Scanner</h3>
+    <form method="POST">
+      <input type="hidden" name="mode" value="nmap" />
+      <label>Authorized Target Host</label>
+      <input type="text" name="target" value="127.0.0.1" required />
+      <label>Ports</label>
+      <input type="text" name="ports" value="22,80,443,5000" required />
+      <label style="display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem;">
+        <input type="checkbox" name="confirm_scope" value="yes" style="width:auto; margin:0;" required />
+        I confirm explicit permission to scan this lab host.
+      </label>
+      <button class="btn" type="submit">Run Nmap Scan</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:0.6rem;">DNS Host Resolution Check</h3>
+    <form method="POST">
+      <input type="hidden" name="mode" value="dns" />
+      <label>Domain Name</label>
+      <input type="text" name="domain" placeholder="localhost or example.com" required />
+      <button class="btn" type="submit">Resolve DNS</button>
+    </form>
+    {% if dns_output %}
+      <hr style="border-color:var(--border); margin:1rem 0;" />
+      {% if dns_output.error %}<p style="color:var(--high);">{{ dns_output.error }}</p>{% else %}
+        <p>Domain: <code>{{ dns_output.domain }}</code></p>
+        <p>Primary IP: <code>{{ dns_output.resolved_ip }}</code></p>
+        <p>Addresses: <code>{{ dns_output.addresses }}</code></p>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+{% if scan_output %}
+  <div class="card">
+    {% if scan_output.error %}<p style="color:var(--high);">{{ scan_output.error }}</p>{% else %}
+      <p style="margin-bottom:0.6rem;">Command: <code>{{ scan_output.command }}</code></p>
+      {% if scan_output.advisories %}
+        <ul style="margin-bottom:0.8rem; padding-left:1.2rem; color:var(--medium);">
+          {% for adv in scan_output.advisories %}<li>{{ adv }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+      <pre>{{ scan_output.stdout }}</pre>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

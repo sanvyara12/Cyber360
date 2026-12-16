@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar">
+  <h1>07. Central Alert Center & Response Playbooks</h1>
+  <div style="display:flex; gap:0.6rem;">
+    <a class="btn btn-outline" href="{{ url_for('executive_report') }}" target="_blank">Print / PDF Report</a>
+    <a class="btn" href="{{ url_for('export_csv') }}">Export CSV</a>
+  </div>
+</div>
+
+<div class="card">
+  <form method="GET" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:0.75rem; align-items:end;">
+    <div>
+      <label>Keyword Search</label>
+      <input type="text" name="search" value="{{ filters.search }}" placeholder="Search title or detail..." />
+    </div>
+    <div>
+      <label>Severity</label>
+      <select name="severity">
+        <option value="">All</option>
+        <option value="High" {% if filters.severity == 'High' %}selected{% endif %}>High</option>
+        <option value="Medium" {% if filters.severity == 'Medium' %}selected{% endif %}>Medium</option>
+        <option value="Low" {% if filters.severity == 'Low' %}selected{% endif %}>Low</option>
+      </select>
+    </div>
+    <div>
+      <label>Status</label>
+      <select name="status">
+        <option value="">All</option>
+        <option value="New" {% if filters.status == 'New' %}selected{% endif %}>New</option>
+        <option value="Investigating" {% if filters.status == 'Investigating' %}selected{% endif %}>Investigating</option>
+        <option value="Resolved" {% if filters.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+      </select>
+    </div>
+    <div style="margin-bottom:0.9rem;">
+      <button class="btn" type="submit">Apply Filters</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr><th>ID</th><th>Time</th><th>Module & MITRE</th><th>Severity</th><th>Description & Remediation Playbook</th><th>Lifecycle & Audit</th></tr></thead>
+    <tbody>
+      {% for e in events %}
+      <tr>
+        <td>#{{ e.id }}</td>
+        <td><code>{{ e.timestamp }}</code></td>
+        <td>{{ e.module }}<br><span class="mitre-tag">{{ e.mitre_id }}</span></td>
+        <td><span class="badge sev-{{ e.severity }}">{{ e.severity }}</span></td>
+        <td>
+          <strong>{{ e.title }}</strong><br>
+          <span style="color:var(--muted); font-size:0.82rem;">{{ e.description }}</span><br>
+          <span style="color:var(--accent); font-size:0.78rem;">Playbook: {{ playbooks.get(e.module, 'Investigate telemetry and contain affected asset.') }}</span>
+        </td>
+        <td>
+          <form method="POST" style="display:flex; gap:0.35rem; align-items:center;">
+            <input type="hidden" name="event_id" value="{{ e.id }}" />
+            <select name="status" style="margin:0; padding:0.3rem;">
+              <option value="New" {% if e.status == 'New' %}selected{% endif %}>New</option>
+              <option value="Investigating" {% if e.status == 'Investigating' %}selected{% endif %}>Investigating</option>
+              <option value="Resolved" {% if e.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+            <button class="btn btn-sm" type="submit">Save</button>
+          </form>
+          <span style="color:var(--muted); font-size:0.72rem;">Audit: {{ e.updated_by }}</span>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="color:var(--muted);">No matching alerts found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

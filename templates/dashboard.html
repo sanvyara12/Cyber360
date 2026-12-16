@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Central SOC Overview</h1>
+    <p style="color:var(--muted); font-size:0.9rem;">MITRE ATT&CK tagged telemetry across all CyberShield 360 modules</p>
+  </div>
+  <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+    {% if session.get('soc_role') == 'admin' %}
+    <form method="POST" action="{{ url_for('simulate_incidents') }}">
+      <button class="btn btn-outline" type="submit">Simulate Demo Attacks</button>
+    </form>
+    {% endif %}
+    <a class="btn" href="{{ url_for('executive_report') }}" target="_blank">Print / Save PDF Report</a>
+  </div>
+</div>
+
+<div class="grid-4">
+  <div class="card"><div class="stat-label">Total Events</div><div class="stat-value" data-count="{{ total_events }}">{{ total_events }}</div></div>
+  <div class="card"><div class="stat-label">Open Alerts</div><div class="stat-value" style="color:var(--accent);" data-count="{{ open_alerts }}">{{ open_alerts }}</div></div>
+  <div class="card"><div class="stat-label">High Severity</div><div class="stat-value" style="color:var(--high);" data-count="{{ severity_counts.High }}">{{ severity_counts.High }}</div></div>
+  <div class="card"><div class="stat-label">Medium / Low</div><div class="stat-value">{{ severity_counts.Medium }} / {{ severity_counts.Low }}</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Severity Breakdown</h3>
+    <div style="max-width:250px; margin:auto;">
+      <canvas id="severityChart" data-high="{{ severity_counts.High }}" data-medium="{{ severity_counts.Medium }}" data-low="{{ severity_counts.Low }}"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Events by Module</h3>
+    <table>
+      <thead><tr><th>Module</th><th>Recorded Events</th></tr></thead>
+      <tbody>
+        {% for mod, count in module_counts.items() %}
+          <tr><td>{{ mod }}</td><td><strong>{{ count }}</strong></td></tr>
+        {% else %}
+          <tr><td colspan="2" style="color:var(--muted);">No module events yet. Click "Simulate Demo Attacks" or run any tool.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+    <h3>Recent Security Events</h3>
+    <a class="btn btn-sm" href="{{ url_for('alerts_page') }}">Manage All Alerts</a>
+  </div>
+  <table>
+    <thead><tr><th>Time</th><th>Module</th><th>MITRE</th><th>Severity</th><th>Event</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for e in events[:10] %}
+      <tr>
+        <td><code>{{ e.timestamp }}</code></td>
+        <td>{{ e.module }}</td>
+        <td><span class="mitre-tag">{{ e.mitre_id }}</span></td>
+        <td><span class="badge sev-{{ e.severity }}">{{ e.severity }}</span></td>
+        <td><strong>{{ e.title }}</strong><br><span style="color:var(--muted); font-size:0.82rem;">{{ e.description }}</span></td>
+        <td>{{ e.status }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="color:var(--muted);">No events logged yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

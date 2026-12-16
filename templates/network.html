@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 style="margin-bottom:0.4rem;">04. Network Traffic, Log & SSL/Header Analyzer</h1>
+<p style="color:var(--muted); margin-bottom:1.25rem;">Inspect PCAP captures, parse server logs for attack signatures, or audit HTTPS security headers.</p>
+
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-bottom:0.6rem;">A. PCAP Capture Analyzer</h3>
+    <form method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="action" value="pcap" />
+      <label>Select Sample PCAP File</label>
+      <input type="file" name="pcap_file" accept=".pcap,.pcapng" required />
+      <button class="btn" type="submit">Analyze PCAP</button>
+    </form>
+    {% if summary %}
+      <hr style="border-color:var(--border); margin:1rem 0;" />
+      {% if summary.error %}<p style="color:var(--high);">{{ summary.error }}</p>{% else %}
+        <p>Total Packets: <strong>{{ summary.total_packets }}</strong></p>
+        <p style="margin-top:0.4rem;">Protocols: <code>{{ summary.protocols }}</code></p>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:0.6rem;">B. SSL/TLS & HTTP Header Audit</h3>
+    <form method="POST">
+      <input type="hidden" name="action" value="ssl" />
+      <label>Authorized Domain / URL</label>
+      <input type="text" name="target_site" placeholder="example.com" required />
+      <button class="btn" type="submit">Audit TLS & Headers</button>
+    </form>
+    {% if web_audit %}
+      <hr style="border-color:var(--border); margin:1rem 0;" />
+      <p>TLS: <code>{{ web_audit.tls_version }}</code> | Expires: <code>{{ web_audit.cert_expires }}</code></p>
+      {% if web_audit.missing_headers %}
+        <p style="color:var(--medium); margin-top:0.4rem;">Missing Headers: {{ web_audit.missing_headers|join(', ') }}</p>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-bottom:0.6rem;">C. Server / Auth Log Anomaly Analyzer</h3>
+  <form method="POST">
+    <input type="hidden" name="action" value="log" />
+    <label>Paste Sample Apache/Nginx or Linux Auth Logs</label>
+    <textarea name="log_text" rows="4" placeholder="192.168.1.55 - Failed password for invalid user admin&#10;192.168.1.55 - GET /login.php?id=1 UNION SELECT 1,2,3 404"></textarea>
+    <button class="btn" type="submit">Scan Logs for Anomalies</button>
+  </form>
+  {% if log_report %}
+    <hr style="border-color:var(--border); margin:1rem 0;" />
+    <p>Lines Analyzed: <strong>{{ log_report.total_lines }}</strong> | 404 Count: <strong>{{ log_report.not_found_count }}</strong> | Attack Signatures: <strong style="color:var(--high);">{{ log_report.attack_signatures|length }}</strong></p>
+    {% if log_report.top_failed_ips %}<p style="margin-top:0.4rem;">Top Failed Auth IPs: <code>{{ log_report.top_failed_ips }}</code></p>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}

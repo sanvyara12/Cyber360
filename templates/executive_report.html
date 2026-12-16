@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CyberShield 360 — Executive SOC Report</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #111827; margin: 2rem; }
+    h1 { color: #0284c7; border-bottom: 2px solid #0284c7; padding-bottom: 0.4rem; }
+    .meta { color: #4b5563; font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .summary { display: flex; gap: 1.5rem; margin-bottom: 1.5rem; }
+    .box { border: 1px solid #d1d5db; border-radius: 8px; padding: 0.8rem 1.2rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { border: 1px solid #d1d5db; padding: 0.5rem; text-align: left; }
+    th { background: #f3f4f6; }
+    @media print { .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <button class="no-print" onclick="window.print()" style="padding:0.5rem 1rem; background:#0284c7; color:#fff; border:none; border-radius:6px; cursor:pointer; margin-bottom:1rem;">Print / Save as PDF</button>
+  <h1>CyberShield 360 — Security Operations Summary Report</h1>
+  <div class="meta">Generated: {{ generated_at }} | Educational Diploma SOC Platform</div>
+  <div class="summary">
+    <div class="box"><strong>Total Events:</strong> {{ total_events }}</div>
+    <div class="box"><strong>Open Alerts:</strong> {{ open_alerts }}</div>
+    <div class="box"><strong>High:</strong> {{ severity_counts.High }}</div>
+    <div class="box"><strong>Medium:</strong> {{ severity_counts.Medium }}</div>
+    <div class="box"><strong>Low:</strong> {{ severity_counts.Low }}</div>
+  </div>
+  <table>
+    <thead><tr><th>ID</th><th>Timestamp</th><th>Module</th><th>MITRE</th><th>Severity</th><th>Title</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for e in events %}
+      <tr>
+        <td>#{{ e.id }}</td>
+        <td>{{ e.timestamp }}</td>
+        <td>{{ e.module }}</td>
+        <td>{{ e.mitre_id }}</td>
+        <td>{{ e.severity }}</td>
+        <td>{{ e.title }} — {{ e.description }}</td>
+        <td>{{ e.status }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

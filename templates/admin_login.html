@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CyberShield 360 — SOC Sign In</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body style="justify-content:center; align-items:center;">
+  <div class="card" style="width:100%; max-width:420px;">
+    <div class="brand" style="padding:0 0 0.8rem;"><span class="radar-dot"></span> CyberShield 360</div>
+    <p style="color:var(--muted); font-size:0.88rem; margin-bottom:1rem;">Role-Based Mini SOC Platform Authentication</p>
+    {% with messages = get_flashed_messages() %}
+      {% for msg in messages %}<div class="flash">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    <form method="POST">
+      <label>Username</label>
+      <input type="text" name="username" value="admin" required />
+      <label>Password</label>
+      <input type="password" name="password" value="Admin@360" required />
+      <button class="btn" style="width:100%;" type="submit">Access SOC Dashboard</button>
+    </form>
+    <p style="color:var(--muted); font-size:0.78rem; margin-top:0.9rem; line-height:1.5;">
+      Admin: <code>admin</code> / <code>Admin@360</code><br/>
+      Read-Only Viewer: <code>viewer</code> / <code>Viewer@360</code>
+    </p>
+  </div>
+</body>
+</html>
